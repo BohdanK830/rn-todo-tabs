@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
+import { useTheme } from "@/context/ThemeContext";
 
 interface HeaderProps {
   totalCount: number;
@@ -6,14 +7,15 @@ interface HeaderProps {
 }
 
 export function Header({ totalCount, completedCount }: HeaderProps) {
+  const { colors } = useTheme();
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
       <View>
-        <Text style={styles.title}>Мої завдання</Text>
-        <Text style={styles.subtitle}>Організуйте свій день</Text>
+        <Text style={[styles.title, { color: colors.text }]}>Мої завдання</Text>
+        <Text style={[styles.subtitle, { color: colors.textMuted }]}>Організуйте свій день</Text>
       </View>
-      <View style={styles.badge}>
-        <Text style={styles.badgeText}>{completedCount} / {totalCount}</Text>
+      <View style={[styles.badge, { backgroundColor: colors.primary + "18" }]}>
+        <Text style={[styles.badgeText, { color: colors.primary }]}>{completedCount} / {totalCount}</Text>
       </View>
     </View>
   )

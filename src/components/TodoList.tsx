@@ -1,28 +1,26 @@
-import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 import type { Todo } from "@/types";
 import { TodoItem } from "./TodoItem";
+import { useTheme } from "@/context/ThemeContext";
 
 interface TodoListProps {
   todos: Todo[];
-  refreshing: boolean;
-  onRefresh: () => Promise<void>;
-  onToggle: (id: string, completed: boolean) => Promise<void>;
-  onDelete: (id: string) => Promise<void>;
-  onEdit: (id: string, text: string) => Promise<void>;
+  onToggle: (id: string) => void;
+  onDelete: (id: string) => void;
+  onEdit: (id: string, text: string) => void;
 }
 
 export function TodoList({
   todos,
-  refreshing,
-  onRefresh,
   onToggle,
   onDelete,
   onEdit,
 }: TodoListProps) {
+  const { colors } = useTheme();
   if (todos.length === 0) {
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>
+        <Text style={[styles.emptyText, { color: colors.textMuted }]}>
           Список завдань порожній. Додайте нове завдання!
         </Text>
       </View>
@@ -43,13 +41,6 @@ export function TodoList({
       )}
       contentContainerStyle={styles.listContent}
       showsVerticalScrollIndicator={false}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          colors={["#6366f1"]}
-        />
-      }
     />
   );
 }

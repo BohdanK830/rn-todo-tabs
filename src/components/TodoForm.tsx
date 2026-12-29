@@ -2,55 +2,48 @@ import { useState } from "react";
 import {
   Keyboard,
   StyleSheet,
-  Text,
   TextInput,
   TouchableOpacity,
   View,
-  ActivityIndicator
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useTheme } from "@/context/ThemeContext";
 
 interface TodoFormProps {
-  onAdd: (text: string) => Promise<void>;
-  loading: boolean;
+  onAdd: (text: string) => void;
 }
 
-export function TodoForm({ onAdd, loading }: TodoFormProps) {
+export function TodoForm({ onAdd }: TodoFormProps) {
+  const { colors } = useTheme();
   const [text, setText] = useState("");
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     const trimmed = text.trim();
-    if (!trimmed || loading) return;
-    try {
-      await onAdd(trimmed);
-      setText("");
-      Keyboard.dismiss();
-    } finally {
-    }
+    if (!trimmed) return;
+    onAdd(trimmed);
+    setText("");
+    Keyboard.dismiss();
   };
   return (
-  <View style={styles.container}>
+  <View style={[styles.container, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
     <TextInput
-      style={styles.input}
+      style={[styles.input, { backgroundColor: colors.bg, color: colors.text }]}
       placeholder="Нове завдання..."
-      placeholderTextColor="#9ca3af"
+      placeholderTextColor={colors.textMuted}
       value={text}
       onChangeText={setText}
       onSubmitEditing={handleSubmit}
-      editable={!loading}
       returnKeyType="done"
     />
     <TouchableOpacity
       style={[
         styles.button,
-        (!text.trim() || loading) && styles.buttonDisabled,
+        { backgroundColor: colors.primary },
+        !text.trim() && { backgroundColor: colors.textMuted },
       ]}
       onPress={handleSubmit}
-      disabled={!text.trim() || loading}
+      disabled={!text.trim()}
     >
-      {loading ? (
-        <ActivityIndicator color="#ffffff" size="small" />
-      ) : (
-        <Text style={styles.buttonText}>+</Text>
-      )}
+      <Ionicons name="add" size={26} color="#ffffff" />
     </TouchableOpacity>
   </View>
   );

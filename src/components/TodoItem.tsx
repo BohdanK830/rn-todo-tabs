@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { createElement, useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -6,58 +6,99 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import type { Todo } from "@/types";
+const { useTheme } = require("@/context/ThemeContext");
 
 interface TodoItemProps {
   todo: Todo;
-  onToggle: (id: string, completed: boolean) => Promise<void>;
-  onDelete: (id: string) => Promise<void>;
-  onEdit: (id: string, text: string) => Promise<void>;
+  onToggle: (id: string) => void;
+  onDelete: (id: string) => void;
+  onEdit: (id: string, text: string) => void;
 }
 
 export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
+  const { colors } = useTheme();
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(todo.text);
 
-  const handleSave = async () => {
+  const handleSave = () => {
     const trimmed = editText.trim();
     if (trimmed && trimmed !== todo.text) {
-      await onEdit(todo.id, trimmed);
+      onEdit(todo.id, trimmed);
     } else {
       setEditText(todo.text);
     }
     setIsEditing(false);
   };
-  return (
-    <View style={styles.container}>
-      <TouchableOpacity
-        style={[styles.checkbox, todo.completed && styles.checkboxCompleted]}
-        onPress={() => onToggle(todo.id, !todo.completed)}>
-        {todo.completed && <Text style={styles.checkmark}>v</Text>}
-      </TouchableOpacity>
-      {isEditing ? (
-        <TextInput
-          style={styles.input}
-          value={editText}
-          onChangeText={setEditText}
-          onBlur={handleSave}
-          onSubmitEditing={handleSave}
-          autoFocus/>):
-        (<TouchableOpacity
-          style={styles.textContainer}
-          onPress={() => setIsEditing(true)}>
-          <Text style={[styles.text, todo.completed && styles.completedText]}>
-            {todo.text}
-          </Text>
-        </TouchableOpacity>)
-      }
-      <TouchableOpacity
-        style={styles.deleteButton}
-        onPress={() => onDelete(todo.id)}
-      >
-        <Text style={styles.deleteText}>X</Text>
-      </TouchableOpacity>
-    </View>
+  return createElement(
+    View,
+    {
+      style: [
+        styles.container,
+        { backgroundColor: colors.surface, borderColor: colors.border },
+      ],
+    },
+    createElement(
+      TouchableOpacity,
+      {
+        style: [
+          styles.checkbox,
+          { borderColor: colors.primary },
+          todo.completed && {
+            backgroundColor: colors.success,
+            borderColor: colors.success,
+          },
+        ],
+        onPress: () => onToggle(todo.id),
+      },
+      todo.completed
+        ? createElement(Ionicons, {
+            name: "checkmark",
+            size: 16,
+            color: "#ffffff",
+          })
+        : null,
+    ),
+    isEditing
+      ? createElement(TextInput, {
+          style: [
+            styles.input,
+            { color: colors.text, borderBottomColor: colors.primary },
+          ],
+          value: editText,
+          onChangeText: setEditText,
+          onBlur: handleSave,
+          onSubmitEditing: handleSave,
+          autoFocus: true,
+        })
+      : createElement(
+          TouchableOpacity,
+          { style: styles.textContainer, onPress: () => setIsEditing(true) },
+          createElement(
+            Text,
+            {
+              style: [
+                styles.text,
+                { color: colors.text },
+                todo.completed && {
+                  textDecorationLine: "line-through",
+                  color: colors.textMuted,
+                },
+              ],
+            },
+            todo.text,
+          ),
+        ),
+    createElement(
+      TouchableOpacity,
+      { style: styles.deleteButton, onPress: () => onDelete(todo.id) },
+      createElement(Ionicons, {
+        name: "trash-outline",
+        size: 20,
+        color: colors.danger,
+      }),
+    ),
   );
 }
 
