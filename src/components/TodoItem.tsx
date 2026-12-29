@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { Todo } from "@/types";
-const { useTheme } = require("@/context/ThemeContext");
+import { useTheme } from "@/context/ThemeContext";
 
 interface TodoItemProps {
   todo: Todo;

@@ -26,7 +26,11 @@ export default function TabsLayout() {
         options={{
           title: "Завдання",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="checkbox-outline" size={size} color={color} />
+            <Ionicons
+              name="checkbox-outline"
+              size={size}
+              color={typeof color === "string" ? color : colors.primary}
+            />
           ),
         }}
       />
@@ -35,7 +39,11 @@ export default function TabsLayout() {
         options={{
           title: "Статистика",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="stats-chart-outline" size={size} color={color} />
+            <Ionicons
+              name="stats-chart-outline"
+              size={size}
+              color={typeof color === "string" ? color : colors.primary}
+            />
           ),
         }}
       />
@@ -44,7 +52,11 @@ export default function TabsLayout() {
         options={{
           title: "Налаштування",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="settings-outline" size={size} color={color} />
+            <Ionicons
+              name="settings-outline"
+              size={size}
+              color={typeof color === "string" ? color : colors.primary}
+            />
           ),
         }}
       />

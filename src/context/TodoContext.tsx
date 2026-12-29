@@ -15,6 +15,16 @@ interface TodoContextType {
 const TodoContext = createContext<TodoContextType | null>(null);
 const TODOS_KEY = "@todo_list";
 
+function createTodo(text: string): Todo {
+  const createdAt = Date.now();
+  return {
+    id: createdAt.toString(),
+    text,
+    completed: false,
+    createdAt,
+  };
+}
+
 export function TodoProvider({ children }: { children: React.ReactNode }) {
   const [todos, setTodos] = useState<Todo[]>([]);
 
@@ -32,13 +42,7 @@ export function TodoProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addTodo = (text: string) => {
-    const newTodo: Todo = {
-      id: Date.now().toString(),
-      text,
-      completed: false,
-      createdAt: Date.now(),
-    };
-    saveTodos([...todos, newTodo]);
+    saveTodos([...todos, createTodo(text)]);
   };
 
   const toggleTodo = (id: string) => {
